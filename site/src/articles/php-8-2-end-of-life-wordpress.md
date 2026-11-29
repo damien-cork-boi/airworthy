@@ -20,6 +20,10 @@ That matters because security fixes are not rare. On 21 October 2026, PHP [relea
 
 One nuance: some hosts keep patching an old PHP version themselves for a while, and ship the fix under the same version number. Ask yours. Don't rely on it, though, because the version number doesn't show whether it happens: [here is how to check](/articles/is-your-php-still-patched-wordpress/).
 
+## You are not alone
+
+PHP 8.2 is the second most common PHP version on WordPress sites: **22%** of them run it, according to [WordPress.org's PHP statistics](https://wordpress.org/about/stats/) (checked on 29 November 2026). Another **31%** already run a version the PHP project no longer fixes, which is 8.1 or older, and 14% are still on PHP 7.4. So from 1 January, more than half of all WordPress sites will be on PHP that is out of official support. [Adam Greenough's write-up](https://adamgreenough.net/blog/wordpress-php-versions/) goes through how that happened, and who is still patching the old versions.
+
 ## Which version to move to
 
 All of these still get security fixes, and the dates are from [php.net](https://www.php.net/supported-versions.php):
