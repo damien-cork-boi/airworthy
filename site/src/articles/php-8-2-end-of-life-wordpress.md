@@ -18,7 +18,7 @@ Every PHP version goes through two stages. First, two years of bug fixes and sec
 
 That matters because security fixes are not rare. On 21 October 2026, PHP [released fixes for two critical security vulnerabilities](https://www.php.net/archive/2026.php#2026-10-21-5) as new releases of PHP 8.2 to 8.5 (the 8.2 one is 8.2.35). After 31 December, releases like that stop for 8.2. Anyone who finds a flaw in it can use it against every site still running it, and nobody upstream will fix it.
 
-One nuance: some hosts keep patching an old PHP version themselves for a while, and ship the fix under the same version number. Ask yours. Don't rely on it, though, because you can't see from the outside whether it happens.
+One nuance: some hosts keep patching an old PHP version themselves for a while, and ship the fix under the same version number. Ask yours. Don't rely on it, though, because the version number doesn't show whether it happens: [here is how to check](/articles/is-your-php-still-patched-wordpress/).
 
 ## Which version to move to
 
