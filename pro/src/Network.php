@@ -236,7 +236,7 @@ final class Network {
 					return array( $rank[ $a['verdict'] ], $a['name'] ) <=> array( $rank[ $b['verdict'] ], $b['name'] );
 				}
 			);
-			$readiness = Verdict::readiness( $counts );
+			$readiness = self::readiness( $counts );
 			$rows[]    = array(
 				'id'        => $site['id'],
 				'name'      => '' !== $site['name'] ? $site['name'] : $site['url'],
@@ -275,6 +275,28 @@ final class Network {
 				'with_blocker' => $with_blocker,
 				'ready_sites'  => count( $rows ) - $with_blocker,
 			),
+		);
+	}
+
+	/**
+	 * The readiness share of a set of verdict counts. Uses the free plugin's own rule (1.2.0 and
+	 * later) and works the same way by hand with an older free plugin, so this tab never fails
+	 * on a network that has not updated it yet.
+	 *
+	 * @param array $counts Number of plugins and themes per verdict.
+	 * @return array{percent:?int,ready:int,total:int}
+	 */
+	private static function readiness( array $counts ) {
+		if ( method_exists( Verdict::class, 'readiness' ) ) {
+			return Verdict::readiness( $counts );
+		}
+		$total = (int) array_sum( array_map( 'intval', $counts ) );
+		$bad   = ( isset( $counts['blocker'] ) ? (int) $counts['blocker'] : 0 ) + ( isset( $counts['unknown'] ) ? (int) $counts['unknown'] : 0 );
+		$ready = max( 0, $total - $bad );
+		return array(
+			'percent' => $total ? (int) floor( 100 * $ready / $total ) : null,
+			'ready'   => $ready,
+			'total'   => $total,
 		);
 	}
 

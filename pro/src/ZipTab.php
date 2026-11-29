@@ -269,6 +269,9 @@ final class ZipTab {
 	 * @return array{0:string,1:string} Type and slug ('' when unknown).
 	 */
 	private static function identify( $zip ) {
+		if ( ! class_exists( '\\ZipArchive' ) ) {
+			return array( 'plugin', '' ); // The check itself still works (WordPress can unpack with its own library); only the slug guess is lost.
+		}
 		$za = new \ZipArchive();
 		if ( true !== $za->open( $zip ) ) {
 			return array( 'plugin', '' );

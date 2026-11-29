@@ -14,7 +14,7 @@
 use AirworthyPro\Network;
 
 if ( ! class_exists( 'AirworthyPro\\Network' ) ) {
-	WP_CLI::error( 'Airworthy Pro (0.8.0) is not active.' );
+	WP_CLI::error( 'Airworthy Pro is not active.' );
 }
 $failed = 0;
 $check  = static function ( $label, $ok, $detail = '' ) use ( &$failed ) {
@@ -57,6 +57,12 @@ $check( 'Empty: no sites and no scan give an empty overview, not an error', arra
 $csv = Network::csv_rows( $view );
 $check( 'CSV: a header and one row per site', 4 === count( $csv ) && 'Site' === $csv[0][0] );
 $check( 'CSV: a site name that a spreadsheet would run as a formula is neutralised', "'=cmd()" === $csv[1][0] && "'=cmd()" === Network::safe_cell( '=cmd()' ) && 'plain' === Network::safe_cell( 'plain' ) );
+
+$rm = new ReflectionMethod( Network::class, 'readiness' );
+if ( PHP_VERSION_ID < 80100 ) {
+	$rm->setAccessible( true );
+}
+$check( 'Readiness: the Network tab\'s share matches the free plugin\'s rule', array( 'percent' => 92, 'ready' => 46, 'total' => 50 ) === $rm->invoke( null, array( 'blocker' => 3, 'unknown' => 1, 'warnings' => 6, 'ready' => 40 ) ) && null === $rm->invoke( null, array() )['percent'] );
 
 // ── The tab exists on a network only ─────────────────────────────────────────────────────────
 $tabs = apply_filters( 'airworthy_admin_tabs', array() );

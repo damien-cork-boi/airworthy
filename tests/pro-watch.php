@@ -194,6 +194,33 @@ Watch::flush();
 $t2 = Watch::table();
 $check( 'Limit: at most 200 different errors are kept, the rest only counted', 200 === count( $t2['rows'] ) && $t2['meta']['dropped'] > 0, count( $t2['rows'] ) . ' / ' . $t2['meta']['dropped'] );
 
+// A hot loop raising the same error counts every time without recomputing it, and one request raising hundreds of different errors is capped.
+Watch::stop();
+$reset_cache();
+Watch::start( 72, false, true );
+$reset_cache();
+for ( $i = 0; $i < 3000; $i++ ) {
+	Watch::handle( E_USER_DEPRECATED, 'Same deprecation in a loop', $plug . '/loop-plugin/loop.php', 5 );
+}
+Watch::flush();
+$loop = null;
+foreach ( Watch::table()['rows'] as $row ) {
+	if ( 'Same deprecation in a loop' === $row['msg'] ) {
+		$loop = $row;
+	}
+}
+$check( 'Recorder: the same error raised 3,000 times is one entry with a tally of 3,000', $loop && 3000 === $loop['to'], wp_json_encode( $loop ) );
+Watch::stop();
+$reset_cache();
+Watch::start( 72, false, true );
+$reset_cache();
+for ( $i = 0; $i < 500; $i++ ) {
+	Watch::handle( E_WARNING, "Unique problem $i", $plug . '/flood2/f.php', $i + 1 );
+}
+Watch::flush();
+$t3 = Watch::table();
+$check( 'Recorder: 500 different errors in one request are capped at 200, the rest counted', 200 === count( $t3['rows'] ) && 300 === $t3['meta']['dropped'], count( $t3['rows'] ) . ' rows, dropped ' . $t3['meta']['dropped'] );
+
 // ── Alerts and the end ───────────────────────────────────────────────────────────────────────
 Watch::stop();
 $reset_cache();

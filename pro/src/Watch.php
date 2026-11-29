@@ -90,6 +90,21 @@ final class Watch {
 	private static $fatal_done = array();
 
 	/**
+	 * Raw error signature => key in $pending, so the same error raised again and again (a
+	 * deprecation inside a loop) is counted without being worked out each time.
+	 *
+	 * @var array
+	 */
+	private static $fast = array();
+
+	/**
+	 * Errors this request raised beyond the per-request limit (only counted).
+	 *
+	 * @var int
+	 */
+	private static $dropped = 0;
+
+	/**
 	 * The flag, read once per request.
 	 *
 	 * @var array|null
@@ -150,6 +165,8 @@ final class Watch {
 		self::$installed  = false;
 		self::$prev       = null;
 		self::$pending    = array();
+		self::$fast       = array();
+		self::$dropped    = 0;
 		self::$fatal_done = array();
 	}
 
@@ -384,6 +401,17 @@ final class Watch {
 	 * @param int    $line  Line.
 	 */
 	public static function record( $errno, $msg, $file, $line ) {
+		$raw = $errno . "\0" . $file . "\0" . $line . "\0" . $msg;
+		if ( isset( self::$fast[ $raw ] ) ) {
+			if ( isset( self::$pending[ self::$fast[ $raw ] ] ) ) {
+				++self::$pending[ self::$fast[ $raw ] ]['n']; // The same error again: just count it.
+			}
+			return;
+		}
+		if ( count( self::$pending ) >= self::MAX_ERRORS ) {
+			++self::$dropped; // A request raising hundreds of different errors must not grow without limit.
+			return;
+		}
 		$level = self::level_of( $errno );
 		$file  = wp_normalize_path( $file );
 		$text  = self::clean_message( $msg );
@@ -391,6 +419,7 @@ final class Watch {
 		$key   = md5( $level . '|' . $rel . '|' . $line . '|' . $text );
 		if ( isset( self::$pending[ $key ] ) ) {
 			++self::$pending[ $key ]['n'];
+			self::$fast[ $raw ] = $key;
 			return;
 		}
 		$who = self::who( $file );
@@ -414,6 +443,7 @@ final class Watch {
 			'page'  => self::request_path(),
 			'n'     => 1,
 		);
+		self::$fast[ $raw ]    = $key;
 	}
 
 	/**
@@ -481,12 +511,15 @@ final class Watch {
 		if ( ! self::$pending ) {
 			return;
 		}
-		$pending       = self::$pending;
-		self::$pending = array();
-		$table         = self::table();
-		$side          = self::side();
-		$now           = time();
-		$fresh         = false;
+		$pending                   = self::$pending;
+		self::$pending             = array();
+		self::$fast                = array();
+		$table                     = self::table();
+		$table['meta']['dropped'] += self::$dropped;
+		self::$dropped             = 0;
+		$side                      = self::side();
+		$now                       = time();
+		$fresh                     = false;
 		foreach ( $pending as $key => $row ) {
 			if ( isset( $table['rows'][ $key ] ) ) {
 				$table['rows'][ $key ][ $side ] += $row['n'];
