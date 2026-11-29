@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Airworthy – PHP Compatibility & Upgrade Checker 1.2.0\n"
+"Project-Id-Version: Airworthy – PHP Compatibility & Upgrade Checker 1.2.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/airworthy\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-27T09:42:46+00:00\n"
+"POT-Creation-Date: 2026-11-29T07:45:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: airworthy\n"
@@ -1283,90 +1283,90 @@ msgstr ""
 msgid "Run a scan first: Airworthy compares the update with what your site has now."
 msgstr ""
 
-#: src/Scan/UpdateCheck.php:152
+#: src/Scan/UpdateCheck.php:153
 msgid "The check ran out of time. Try again."
 msgstr ""
 
-#: src/Scan/UpdateCheck.php:195
+#: src/Scan/UpdateCheck.php:199
 msgid "The update could not be downloaded from WordPress.org just now. Try again in a minute."
 msgstr ""
 
-#: src/Scan/UpdateCheck.php:223
+#: src/Scan/UpdateCheck.php:227
 msgid "That file is missing or too large to check."
 msgstr ""
 
-#: src/Scan/UpdateCheck.php:228
+#: src/Scan/UpdateCheck.php:232
 msgid "That is not a zip file Airworthy can read."
 msgstr ""
 
-#: src/Scan/UpdateCheck.php:237
+#: src/Scan/UpdateCheck.php:241
 msgid "That zip holds file names Airworthy will not unpack."
 msgstr ""
 
-#: src/Scan/UpdateCheck.php:243
+#: src/Scan/UpdateCheck.php:247
 msgid "That zip is too large to check."
 msgstr ""
 
-#: src/Scan/UpdateCheck.php:250
+#: src/Scan/UpdateCheck.php:254
 msgid "This server does not let Airworthy unpack files, so it cannot look inside the update."
 msgstr ""
 
-#: src/Scan/UpdateCheck.php:254
+#: src/Scan/UpdateCheck.php:258
 msgid "Airworthy could not make a temporary folder to unpack the update in."
 msgstr ""
 
-#: src/Scan/UpdateCheck.php:259
+#: src/Scan/UpdateCheck.php:263
 msgid "The update could not be unpacked."
 msgstr ""
 
-#: src/Scan/UpdateCheck.php:369
+#: src/Scan/UpdateCheck.php:373
 msgid "the update"
 msgstr ""
 
 #. translators: 1: version, 2: PHP version.
-#: src/Scan/UpdateCheck.php:373
+#: src/Scan/UpdateCheck.php:377
 #, php-format
 msgid "Updating to %1$s fixes it: nothing in it would break on PHP %2$s."
 msgstr ""
 
 #. translators: 1: version, 2: problems in the update, 3: problems now, 4: PHP version.
-#: src/Scan/UpdateCheck.php:377
+#: src/Scan/UpdateCheck.php:381
 #, php-format
 msgid "Updating to %1$s helps, but not enough: %2$d problems instead of %3$d, still a Blocker on PHP %4$s."
 msgstr ""
 
 #. translators: 1: version, 2: PHP version.
-#: src/Scan/UpdateCheck.php:381
+#: src/Scan/UpdateCheck.php:385
 #, php-format
 msgid "Careful: %1$s would make it worse on PHP %2$s. Ask the developer before you update."
 msgstr ""
 
 #. translators: 1: version, 2: PHP version.
-#: src/Scan/UpdateCheck.php:385
+#: src/Scan/UpdateCheck.php:389
 #, php-format
 msgid "%1$s would still not work on PHP %2$s."
 msgstr ""
 
 #. translators: 1: version, 2: PHP version.
-#: src/Scan/UpdateCheck.php:389
+#: src/Scan/UpdateCheck.php:393
 #, php-format
 msgid "Some files in %1$s could not be checked for PHP %2$s."
 msgstr ""
 
 #. translators: 1: version, 2: PHP version.
-#: src/Scan/UpdateCheck.php:393
+#: src/Scan/UpdateCheck.php:397
 #, php-format
 msgid "Nothing in %1$s would break on PHP %2$s."
 msgstr ""
 
 #. translators: 1: version, 2: PHP version.
-#: src/Scan/UpdateCheck.php:397
+#: src/Scan/UpdateCheck.php:401
 #, php-format
 msgid "Updating to %1$s changes nothing for PHP %2$s: the result stays the same."
 msgstr ""
 
 #. translators: %d: number of files.
-#: src/Scan/UpdateCheck.php:401
+#: src/Scan/UpdateCheck.php:405
 #, php-format
 msgid "%d file could not be checked."
 msgid_plural "%d files could not be checked."

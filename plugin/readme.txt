@@ -4,7 +4,7 @@ Tags: php compatibility, php upgrade, php version, php 8, compatibility
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.2
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -208,6 +208,11 @@ Email security@airworthywp.com. Please don't post it in the public support forum
 8. The same check from WP-CLI, for agencies looking after many sites.
 
 == Changelog ==
+
+= 1.2.1 =
+* Fixed: "Check the update first" could lose track of its own job on sites that use a persistent object cache, because the job's name changed case on the way back. Job names are now always lowercase.
+* Fixed: a check that failed (for example a download that timed out) blocked the next attempt for half an hour. It now starts again straight away.
+* Fixed: "Check the update first" now asks for more time before downloading a big package, so a short PHP time limit does not cut it off.
 
 = 1.2.0 =
 * New: a readiness score. The results, Copy summary, the dashboard widget and `wp airworthy scan` now say how much of your site is ready, for example "86% ready for PHP 8.4" (plugins and themes with no Blocker and nothing unchecked, rounded down).

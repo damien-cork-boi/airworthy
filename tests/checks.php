@@ -597,6 +597,28 @@ if ( class_exists( 'ZipArchive' ) ) {
 
 	$check( 'Update check: nothing was saved to the scan tables', $scans_before === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t['scans']}" ) && $comps_before === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$t['components']}" ) ); // phpcs:ignore
 	$left = glob( trailingslashit( get_temp_dir() ) . $uc::TEMP_PREFIX . '*' );
+	// A job is found whatever case its ID comes back in (REST sanitises it with sanitize_key, which lowercases).
+	$zip   = $make_zip( array( 'case-test/case-test.php' => $fixed_code ) );
+	$jobid = $uc::from_zip( $zip, (string) $latest->target_php, '', array() );
+	wp_delete_file( $zip );
+	$check( 'Update check: job IDs are lowercase, so sanitize_key cannot change them', is_string( $jobid ) && $jobid === sanitize_key( $jobid ), (string) $jobid );
+	$check( 'Update check: a job is found whatever the case of its ID', is_string( $jobid ) && null !== \Airworthy\Scan\Preview::load( strtoupper( $jobid ) ) && null !== \Airworthy\Scan\Preview::load( $jobid ) );
+	for ( $i = 0; $i < 80; $i++ ) {
+		$r = $uc::advance( $jobid );
+		if ( 'running' !== $r['status'] ) {
+			break;
+		}
+	}
+	// A failed check does not block trying again.
+	$bad = \Airworthy\Scan\Preview::create( sys_get_temp_dir(), '8.4', '', array( 'type' => 'plugin', 'slug' => 'fx-implode', 'version' => '9.9.9', 'key' => 'x' ) );
+	set_transient( 'airworthy_uc_retrytest', $bad, 600 );
+	$st = \Airworthy\Scan\Preview::load( $bad );
+	$st['status'] = 'failed';
+	$st['error']  = 'test';
+	set_transient( 'airworthy_pv_' . $bad, $st, 600 );
+	$check( 'Update check: a failed job is recognised as failed (so a retry starts a fresh one)', 'failed' === \Airworthy\Scan\Preview::load( $bad )['status'] );
+	\Airworthy\Scan\Preview::discard( $bad );
+	delete_transient( 'airworthy_uc_retrytest' );
 	$check( 'Update check: the unpacked folders are deleted when the check ends', empty( $left ), wp_json_encode( $left ) );
 	wp_clear_scheduled_hook( $uc::CLEANUP_HOOK );
 
