@@ -428,6 +428,21 @@ $check( 'Patch: nothing said without a known release or a full version number', 
 $check( 'Patch: a newer PHP than the release covers says nothing', null === Targets::missing_patch( '8.6.0', $rel, $b_old ) && ! \Airworthy\Admin\SiteHealth::knows_patch( '8.6.0', $rel ) );
 $check( 'Patch: Site Health knows a patched, a missing and an unsupported version', \Airworthy\Admin\SiteHealth::knows_patch( '8.3.36', $rel ) && \Airworthy\Admin\SiteHealth::knows_patch( '8.3.30', $rel ) && \Airworthy\Admin\SiteHealth::knows_patch( '8.1.33', $rel ) );
 
+// The message to send the host.
+$hm = Targets::host_message( '8.3.30', $rel, $b_old );
+$check( 'Host message: names the PHP version, the build date, the fixed versions and asks in writing', false !== strpos( $hm, 'PHP 8.3.30' ) && false !== strpos( $hm, '2026' ) && false !== strpos( $hm, '8.2.35, 8.3.36, 8.4.27, 8.5.12' ) && false !== strpos( $hm, 'critical security fixes' ) && false !== strpos( $hm, 'in writing' ) && false !== strpos( $hm, 'until what date' ), $hm );
+$check( 'Host message: a known vendor is named', false !== strpos( Targets::host_message( '8.3.35', $rel, $b_cl_old ), 'CloudLinux' ) && false === strpos( $hm, 'CloudLinux' ) );
+$check( 'Host message: no build date, no build sentence', false === strpos( Targets::host_message( '8.3.35', $rel, $b_unknown ), 'built on' ) && '' !== Targets::host_message( '8.3.35', $rel, $b_unknown ) );
+$check( 'Host message: an unsupported version gets one too', false !== strpos( Targets::host_message( '8.1.33', $rel, $b_unknown ), 'PHP 8.1.33' ) );
+$check( 'Host message: nothing to ask when the fixes are there, or nothing is known', '' === Targets::host_message( '8.3.36', $rel, $b_old ) && '' === Targets::host_message( '8.6.0', $rel, $b_old ) && '' === Targets::host_message( '8.3', $rel, $b_old ) && '' === Targets::host_message( '8.3.30', array( 'date' => '' ) + $rel, $b_old ) );
+$check( 'Host message: plain text, no HTML', $hm === wp_strip_all_tags( $hm ) );
+$sh_missing = \Airworthy\Admin\SiteHealth::run_patch( '8.3.30', $rel, $b_old );
+$sh_patched = \Airworthy\Admin\SiteHealth::run_patch( '8.3.36', $rel, $b_old );
+$sh_back    = \Airworthy\Admin\SiteHealth::run_patch( '8.3.35', $rel, $b_museum );
+$check( 'Site Health: a missing patch carries the message to send, as safe markup', false !== strpos( $sh_missing['description'], '<blockquote>' ) && false !== strpos( $sh_missing['description'], 'until what date' ) && false !== strpos( $sh_missing['description'], '<br />' ), $sh_missing['description'] );
+$check( 'Site Health: no message when patched or very likely patched', false === strpos( $sh_patched['description'], 'blockquote' ) && false === strpos( $sh_back['description'], 'blockquote' ) );
+$check( 'Site Health: the message text is escaped', false === strpos( \Airworthy\Admin\SiteHealth::run_patch( '8.3.35', $rel, array( 'date' => '2026-09-01', 'vendor' => 'cloudlinux' ) )['description'], '<script' ) );
+
 // How the server's PHP was built (Env::php_build and its parsers).
 $check( 'Build: PHP_BUILD_DATE and phpinfo() dates parse to Y-m-d', '2026-10-21' === \Airworthy\Env::build_date( 'Oct 21 2026 11:45:44' ) && '2024-11-05' === \Airworthy\Env::build_date( 'Nov  5 2024 14:00:00' ) && null === \Airworthy\Env::build_date( '' ) && null === \Airworthy\Env::build_date( 'no date here' ) );
 $museum_info = "phpinfo()\nPHP Version => 8.3.35\n\nSystem => Linux gutenberg.webhostingireland.ie 4.18.0-553.123.2.lve.el8.x86_64 #1 SMP x86_64\nBuild Date => Oct 21 2026 11:45:44\nBuild System => Linux buildfarm06-new.corp.cloudlinux.com 5.14.0-687.15.1.el9_8.x86_64 #1 SMP x86_64 GNU/Linux\nServer API => LiteSpeed V8.1\n";

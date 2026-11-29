@@ -210,6 +210,7 @@ Email security@airworthywp.com. Please don't post it in the public support forum
 == Changelog ==
 
 = 1.2.1 =
+* New: "Ask your host". When Airworthy can't be sure your server's PHP has the latest security fixes (or your PHP version no longer gets any), the start screen and the Site Health check now include a ready-to-send message for your host, with your PHP version and build date filled in, asking in writing whether it is still being patched and until when. Copy it into an email or support ticket.
 * Fixed: "Check the update first" could lose track of its own job on sites that use a persistent object cache, because the job's name changed case on the way back. Job names are now always lowercase.
 * Fixed: a check that failed (for example a download that timed out) blocked the next attempt for half an hour. It now starts again straight away.
 * Fixed: "Check the update first" now asks for more time before downloading a big package, so a short PHP time limit does not cut it off.
